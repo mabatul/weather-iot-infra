@@ -1,1 +1,5 @@
-# main entry point - modules will be wired here as they are built out
+module "kinesis" {
+  source       = "./modules/kinesis"
+  project_name = var.project_name
+}
+
