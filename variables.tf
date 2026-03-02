@@ -9,3 +9,15 @@ variable "project_name" {
   type        = string
   default     = "weather-iot"
 }
+
+variable "floci_endpoint" {
+  description = "Floci local endpoint URL"
+  type        = string
+  default     = "http://localhost:4566"
+}
+
+variable "local_registry" {
+  description = "Local docker registry for ECS images"
+  type        = string
+  default     = "localhost:5000"
+}
