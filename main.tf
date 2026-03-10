@@ -15,3 +15,15 @@ module "iam" {
   dynamodb_table_arn = module.dynamodb.table_arn
 }
 
+module "ecs" {
+  source              = "./modules/ecs"
+  project_name        = var.project_name
+  local_registry      = var.local_registry
+  producer_role_arn   = module.iam.producer_task_role_arn
+  api_role_arn        = module.iam.api_task_role_arn
+  kinesis_stream_name = module.kinesis.stream_name
+  dynamodb_table_name = module.dynamodb.table_name
+  aws_region          = var.aws_region
+  floci_endpoint      = var.floci_endpoint
+}
+

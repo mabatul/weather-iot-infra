@@ -1,0 +1,66 @@
+resource "aws_ecs_cluster" "main" {
+  name = "${var.project_name}-cluster"
+
+  tags = {
+    Project = var.project_name
+  }
+}
+
+resource "aws_ecs_task_definition" "producer" {
+  family                   = "${var.project_name}-producer"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = 256
+  memory                   = 512
+  task_role_arn            = var.producer_role_arn
+  execution_role_arn       = var.producer_role_arn
+
+  container_definitions = jsonencode([{
+    name  = "producer"
+    image = "${var.local_registry}/weather-producer:latest"
+    environment = [
+      { name = "AWS_DEFAULT_REGION", value = var.aws_region },
+      { name = "AWS_ACCESS_KEY_ID", value = "test" },
+      { name = "AWS_SECRET_ACCESS_KEY", value = "test" },
+      { name = "AWS_ENDPOINT_URL", value = var.floci_endpoint },
+      { name = "KINESIS_STREAM_NAME", value = var.kinesis_stream_name }
+    ]
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        "awslogs-group"  = "/ecs/${var.project_name}/producer"
+        "awslogs-region" = var.aws_region
+      }
+    }
+  }])
+}
+
+resource "aws_ecs_task_definition" "api" {
+  family                   = "${var.project_name}-api"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = 256
+  memory                   = 512
+  task_role_arn            = var.api_role_arn
+  execution_role_arn       = var.api_role_arn
+
+  container_definitions = jsonencode([{
+    name         = "api"
+    image        = "${var.local_registry}/weather-api:latest"
+    portMappings = [{ containerPort = 5000, protocol = "tcp" }]
+    environment = [
+      { name = "AWS_DEFAULT_REGION", value = var.aws_region },
+      { name = "AWS_ACCESS_KEY_ID", value = "test" },
+      { name = "AWS_SECRET_ACCESS_KEY", value = "test" },
+      { name = "AWS_ENDPOINT_URL", value = var.floci_endpoint },
+      { name = "DYNAMODB_TABLE_NAME", value = var.dynamodb_table_name }
+    ]
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        "awslogs-group"  = "/ecs/${var.project_name}/api"
+        "awslogs-region" = var.aws_region
+      }
+    }
+  }])
+}
