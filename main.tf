@@ -27,3 +27,13 @@ module "ecs" {
   floci_endpoint      = var.floci_endpoint
 }
 
+module "lambda" {
+  source              = "./modules/lambda"
+  project_name        = var.project_name
+  lambda_role_arn     = module.iam.lambda_role_arn
+  kinesis_stream_arn  = module.kinesis.stream_arn
+  dynamodb_table_name = module.dynamodb.table_name
+  aws_region          = var.aws_region
+  floci_endpoint      = var.floci_endpoint
+}
+
