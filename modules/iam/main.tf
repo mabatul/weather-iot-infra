@@ -73,6 +73,7 @@ resource "aws_iam_role_policy" "lambda_kinesis" {
         "kinesis:GetRecords",
         "kinesis:GetShardIterator",
         "kinesis:DescribeStream",
+        "kinesis:DescribeStreamSummary",
         "kinesis:ListShards",
         "kinesis:ListStreams"
       ]
