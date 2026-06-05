@@ -1,12 +1,25 @@
+# Generate a minimal placeholder zip so that 'terraform apply' succeeds on first
+# run before the real artifact is built and deployed by the Jenkins pipeline.
+data "archive_file" "placeholder" {
+  type        = "zip"
+  output_path = "${path.module}/placeholder.zip"
+
+  source {
+    content  = "# placeholder - real function deployed via Jenkins pipeline"
+    filename = "placeholder.txt"
+  }
+}
+
 resource "aws_lambda_function" "stream_processor" {
-  function_name = "${var.project_name}-stream-processor"
-  role          = var.lambda_role_arn
-  package_type  = "Zip"
-  filename      = "${path.module}/placeholder.zip"
-  handler       = "StreamProcessor::StreamProcessor.Function::FunctionHandler"
-  runtime       = "dotnet8"
-  timeout       = 60
-  memory_size   = 256
+  function_name    = "${var.project_name}-stream-processor"
+  role             = var.lambda_role_arn
+  package_type     = "Zip"
+  filename         = data.archive_file.placeholder.output_path
+  source_code_hash = data.archive_file.placeholder.output_base64sha256
+  handler          = "StreamProcessor::StreamProcessor.Function::FunctionHandler"
+  runtime          = "dotnet8"
+  timeout          = 60
+  memory_size      = 256
 
   environment {
     variables = {

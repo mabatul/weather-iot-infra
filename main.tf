@@ -15,6 +15,11 @@ module "iam" {
   dynamodb_table_arn = module.dynamodb.table_arn
 }
 
+module "vpc" {
+  source       = "./modules/vpc"
+  project_name = var.project_name
+}
+
 module "ecs" {
   source              = "./modules/ecs"
   project_name        = var.project_name
@@ -25,6 +30,8 @@ module "ecs" {
   dynamodb_table_name = module.dynamodb.table_name
   aws_region          = var.aws_region
   floci_endpoint      = var.floci_endpoint
+  subnet_ids          = [module.vpc.public_subnet_id]
+  security_group_id   = module.vpc.ecs_security_group_id
 }
 
 module "lambda" {

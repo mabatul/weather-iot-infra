@@ -6,6 +6,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.0"
     }
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.0"
+    }
   }
 }
 
@@ -22,6 +26,7 @@ provider "aws" {
     dynamodb       = var.floci_endpoint
     lambda         = var.floci_endpoint
     ecs            = var.floci_endpoint
+    ec2            = var.floci_endpoint
     s3             = var.floci_endpoint
     iam            = var.floci_endpoint
     cloudwatch     = var.floci_endpoint

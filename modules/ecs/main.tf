@@ -64,3 +64,43 @@ resource "aws_ecs_task_definition" "api" {
     }
   }])
 }
+
+resource "aws_ecs_service" "producer" {
+  name            = "${var.project_name}-producer"
+  cluster         = aws_ecs_cluster.main.id
+  task_definition = aws_ecs_task_definition.producer.arn
+  desired_count   = 1
+  launch_type     = "FARGATE"
+
+  network_configuration {
+    subnets          = var.subnet_ids
+    security_groups  = [var.security_group_id]
+    assign_public_ip = true
+  }
+
+  force_new_deployment = true
+
+  tags = {
+    Project = var.project_name
+  }
+}
+
+resource "aws_ecs_service" "api" {
+  name            = "${var.project_name}-api"
+  cluster         = aws_ecs_cluster.main.id
+  task_definition = aws_ecs_task_definition.api.arn
+  desired_count   = 1
+  launch_type     = "FARGATE"
+
+  network_configuration {
+    subnets          = var.subnet_ids
+    security_groups  = [var.security_group_id]
+    assign_public_ip = true
+  }
+
+  force_new_deployment = true
+
+  tags = {
+    Project = var.project_name
+  }
+}
