@@ -1,3 +1,4 @@
+# Single VPC for the whole stack (local/dev only, not multi-AZ).
 resource "aws_vpc" "main" {
   cidr_block           = "10.0.0.0/16"
   enable_dns_hostnames = true
@@ -9,6 +10,8 @@ resource "aws_vpc" "main" {
   }
 }
 
+# Only one public subnet is created since this stack targets a local emulator
+# (Floci) and doesn't need HA/multi-AZ redundancy like a real prod deployment would.
 resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = "10.0.1.0/24"
@@ -53,6 +56,9 @@ resource "aws_security_group" "ecs" {
   description = "Allow ECS task traffic"
   vpc_id      = aws_vpc.main.id
 
+  # Only the API's port is opened; the producer task doesn't accept inbound
+  # traffic (it only makes outbound calls to Open-Meteo and Kinesis), so no
+  # ingress rule is needed for it.
   ingress {
     description = "API port"
     from_port   = 5000
