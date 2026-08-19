@@ -12,6 +12,9 @@ resource "aws_ecs_task_definition" "producer" {
   network_mode             = "awsvpc"
   cpu                      = 256
   memory                   = 512
+  # Same role used for both task and execution role: this stack only targets
+  # Floci (local AWS emulator), so the extra permissions boundary that
+  # separating task/execution roles gives you in real AWS isn't needed here.
   task_role_arn            = var.producer_role_arn
   execution_role_arn       = var.producer_role_arn
 
@@ -78,6 +81,9 @@ resource "aws_ecs_service" "producer" {
     assign_public_ip = true
   }
 
+  # Forces a new deployment on every apply so the service always picks up
+  # the ":latest" image tag pushed by the Jenkins pipeline, since ECS
+  # otherwise won't redeploy on an unchanged task definition.
   force_new_deployment = true
 
   tags = {
