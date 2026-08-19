@@ -1,3 +1,6 @@
+// Module composition order below follows the data pipeline dependency chain:
+// kinesis/dynamodb (data stores) -> iam (needs their ARNs) -> vpc (network) ->
+// ecs (needs iam roles + vpc networking) -> lambda (needs iam + kinesis) -> s3 (independent, frontend hosting).
 module "kinesis" {
   source       = "./modules/kinesis"
   project_name = var.project_name
