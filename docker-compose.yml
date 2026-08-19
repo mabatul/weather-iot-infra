@@ -27,7 +27,7 @@ services:
   registry:
     image: registry:2
     ports:
-      - "5000:5000"
+      - "5001:5000"
     networks:
       - weather_net
 
@@ -43,6 +43,10 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - jenkins_home:/var/jenkins_home
       - ./:/workspace/infra:ro          # terraform files accessible from pipelines
+      - ../weather-iot-producer:/workspace/weather-iot-producer:ro
+      - ../weather-iot-lambda:/workspace/weather-iot-lambda:ro
+      - ../weather-iot-api:/workspace/weather-iot-api:ro
+      - ../weather-iot-frontend:/workspace/weather-iot-frontend:ro
     environment:
       DOCKER_HOST: unix:///var/run/docker.sock
     depends_on:

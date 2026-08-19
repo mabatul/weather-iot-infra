@@ -24,7 +24,15 @@ pipeline {
         stage('Plan') {
             steps {
                 dir('/workspace/infra') {
-                    sh 'terraform plan -var-file=docker.tfvars -out=tfplan'
+                    // Only the data-plane resources the app containers need.
+                    // ECS/VPC/S3 are skipped: producer/api run via docker-compose,
+                    // not Fargate. Lambda is deployed by the weather-iot-lambda pipeline.
+                    sh '''
+                        terraform plan -var-file=docker.tfvars -out=tfplan \
+                            -target=module.kinesis \
+                            -target=module.dynamodb \
+                            -target=module.iam
+                    '''
                 }
             }
         }
@@ -32,15 +40,7 @@ pipeline {
         stage('Apply') {
             steps {
                 dir('/workspace/infra') {
-                    // lambda module is excluded here - deployed by weather-iot-lambda pipeline
-                    sh '''
-                        terraform apply -auto-approve tfplan \
-                            -target=module.kinesis \
-                            -target=module.dynamodb \
-                            -target=module.iam \
-                            -target=module.ecs \
-                            -target=module.s3
-                    '''
+                    sh 'terraform apply -auto-approve tfplan'
                 }
             }
         }
