@@ -1,3 +1,7 @@
+// WARNING: this bucket is deliberately public (static website hosting,
+// unblocked public access + a public-read bucket policy below). Acceptable
+// for a local/demo frontend, but this configuration must never be reused
+// as-is for a bucket holding anything sensitive.
 resource "aws_s3_bucket" "frontend" {
   bucket = "${var.project_name}-frontend"
 
