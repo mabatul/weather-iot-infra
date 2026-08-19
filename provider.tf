@@ -13,6 +13,10 @@ terraform {
   }
 }
 
+// All AWS calls are redirected to Floci (a local AWS API emulator) via the
+// `endpoints` block below, and credential/account validation is skipped
+// since fake "test"/"test" credentials are used — this provider config only
+// ever targets local infra, never real AWS.
 provider "aws" {
   region                      = var.aws_region
   access_key                  = "test"
