@@ -14,6 +14,11 @@ resource "aws_lambda_function" "stream_processor" {
   function_name    = "${var.project_name}-stream-processor"
   role             = var.lambda_role_arn
   package_type     = "Zip"
+  # `filename`/`source_code_hash` point at the placeholder above on the
+  # initial `terraform apply`. The real deployment artifact is uploaded later
+  # by the Jenkins pipeline via `aws lambda update-function-code`, which
+  # bypasses Terraform entirely — so Terraform never sees the hash drift and
+  # won't try to overwrite the real code on a subsequent `apply`.
   filename         = data.archive_file.placeholder.output_path
   source_code_hash = data.archive_file.placeholder.output_base64sha256
   handler          = "StreamProcessor::StreamProcessor.Function::FunctionHandler"
@@ -33,7 +38,10 @@ resource "aws_lambda_function" "stream_processor" {
 resource "aws_lambda_event_source_mapping" "kinesis_trigger" {
   event_source_arn               = var.kinesis_stream_arn
   function_name                  = aws_lambda_function.stream_processor.arn
-  starting_position              = "LATEST"
+  starting_position               = "LATEST"
   batch_size                     = 10
+  # If a record in the batch fails to process, split the batch in half and
+  # retry each half separately, isolating the bad record(s) instead of
+  # blocking the whole shard on one poison-pill message.
   bisect_batch_on_function_error = true
 }
