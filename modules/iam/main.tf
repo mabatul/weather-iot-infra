@@ -18,6 +18,10 @@ data "aws_iam_policy_document" "lambda_assume" {
   }
 }
 
+# Each service gets its own role with a narrowly scoped inline policy
+# (least-privilege), instead of one shared role, so a compromised producer
+# task (for example) can't read from DynamoDB or write to Kinesis.
+
 # producer role - only needs to put records on kinesis
 resource "aws_iam_role" "producer_task" {
   name               = "${var.project_name}-producer-task"
@@ -57,6 +61,9 @@ resource "aws_iam_role_policy" "api_dynamo_read" {
 }
 
 # lambda role - kinesis read + dynamo write
+# Needs the full set of stream-read actions (not just GetRecords) because the
+# Lambda's event source mapping itself polls the stream using this role to
+# describe/list shards and fetch iterators, not just to read records.
 resource "aws_iam_role" "lambda" {
   name               = "${var.project_name}-lambda"
   assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
