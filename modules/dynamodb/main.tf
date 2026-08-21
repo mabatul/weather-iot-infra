@@ -29,6 +29,13 @@ resource "aws_dynamodb_table" "sensor_readings" {
   stream_enabled   = true
   stream_view_type = "NEW_AND_OLD_IMAGES"
 
+  // Protects against accidental item deletion/overwrite (e.g. a bad Lambda
+  // deploy writing garbage) by allowing restore to any point in the last
+  // 35 days, at no extra cost beyond the storage used.
+  point_in_time_recovery {
+    enabled = true
+  }
+
   tags = {
     Project = var.project_name
   }
