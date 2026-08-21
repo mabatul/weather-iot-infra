@@ -8,6 +8,12 @@ resource "aws_kinesis_stream" "sensor_readings" {
   shard_count      = 1
   retention_period = 24
 
+  // Records were stored unencrypted at rest. Use the AWS-managed Kinesis
+  // key so data is encrypted server-side without needing to manage a
+  // customer KMS key for this demo stack.
+  encryption_type = "KMS"
+  kms_key_id      = "alias/aws/kinesis"
+
   tags = {
     Project = var.project_name
   }
