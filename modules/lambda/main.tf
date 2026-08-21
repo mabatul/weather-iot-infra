@@ -44,4 +44,10 @@ resource "aws_lambda_event_source_mapping" "kinesis_trigger" {
   # retry each half separately, isolating the bad record(s) instead of
   # blocking the whole shard on one poison-pill message.
   bisect_batch_on_function_error = true
+
+  # Without this, Lambda treats a successful invocation as "the whole batch
+  # succeeded" even when the function reports individual item failures, so
+  # failed records were never retried. This tells Kinesis to only retry the
+  # records the function explicitly reports back as failed.
+  function_response_types = ["ReportBatchItemFailures"]
 }
