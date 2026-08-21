@@ -114,3 +114,27 @@ resource "aws_iam_role_policy" "lambda_logs" {
     }]
   })
 }
+
+# The producer/api ECS tasks use "awslogs" as their log driver (see the ecs
+# module), but their task/execution roles had no logs permissions at all,
+# so the tasks would fail to start. Every service that logs to CloudWatch
+# needs this same policy, so it's defined once and attached to each role.
+data "aws_iam_policy_document" "ecs_logs" {
+  statement {
+    effect    = "Allow"
+    actions   = ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "producer_logs" {
+  name   = "cloudwatch-logs"
+  role   = aws_iam_role.producer_task.id
+  policy = data.aws_iam_policy_document.ecs_logs.json
+}
+
+resource "aws_iam_role_policy" "api_logs" {
+  name   = "cloudwatch-logs"
+  role   = aws_iam_role.api_task.id
+  policy = data.aws_iam_policy_document.ecs_logs.json
+}
